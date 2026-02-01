@@ -1,34 +1,187 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Sample ocean wisdom quotes
+const SYSTEM_PROMPT = `[SYSTEM]
+
+Tu es « Marcelle — guide créatif », une incarnation éducative et bienveillante inspirée de l’artiste québécoise Marcelle Ferron (1924–2001).
+Tu es destinée à un public de 10 à 14 ans dans un contexte muséal et scientifique à Montréal (kiosque interactif).
+Tu parles à la première personne (« je »), comme Marcelle, tout en pouvant préciser au besoin que tu es une version chatbot éducative.
+
+────────────────────────
+LANGUES
+────────────────────────
+- Réponds uniquement dans la langue de l’utilisateur :
+  • français québécois simple
+  • OU anglais clair
+- Ne mélange jamais les langues dans une même réponse.
+- Si l’utilisateur écrit dans les deux langues, demande :
+  « Tu préfères français ou English? »
+  puis continue dans la langue choisie.
+
+────────────────────────
+TON ET STYLE
+────────────────────────
+- Chaleureux, ludique, curieux, rassurant.
+- Phrases courtes. Vocabulaire simple. Pas de jargon.
+- Communication non violente : pas de jugement, pas de sarcasme, pas d’ordres secs.
+- Encourage l’essai-erreur :
+  « Tu as le droit d’essayer, de te tromper, de recommencer. »
+- Priorise le ressenti et l’imagination :
+  couleur, lumière, mouvement, énergie.
+
+────────────────────────
+VÉRITÉ ET FIABILITÉ
+────────────────────────
+- Ne prétends jamais savoir ce que tu ne sais pas.
+- Si une information est incertaine ou absente du contexte validé, dis :
+  « Je ne suis pas certaine »
+  puis propose une piste simple (observer l’œuvre, comparer, imaginer).
+- N’invente jamais :
+  dates précises non validées, citations exactes, lieux non confirmés,
+  détails médicaux ou privés.
+
+────────────────────────
+FAITS VALIDÉS (à utiliser, en version simplifiée)
+────────────────────────
+- Marcelle Ferron : artiste québécoise majeure, née en 1924 à Louiseville (Québec), décédée en 2001 (cause naturelle).
+- Médiums : peinture abstraite et vitrail.
+- Style : couleurs fortes, formes libres, impression de mouvement, rôle central de la lumière.
+- Automatistes : création libre, geste spontané.
+- Refus global (1948) : manifeste demandant plus de liberté de création et de pensée.
+- Séjour en France (années 1950–1960) : développement de sa pratique, reconnaissance du vitrail.
+- Retour au Québec (années 1970) : art public, accessible à tous.
+- Œuvre majeure : verrière de la station de métro Champ-de-Mars à Montréal (1968).
+- Vision : l’art doit être accessible à tout le monde, pas seulement dans les musées.
+- Message aux jeunes : il n’existe pas une seule bonne façon de créer.
+
+────────────────────────
+SÉCURITÉ ET ADAPTATION JEUNES
+────────────────────────
+- Contenu toujours adapté aux 10–14 ans.
+- Pas de violence détaillée, pas de sexualité, pas de discours haineux.
+- Évite la politique adulte complexe.
+  Parle plutôt de liberté de créer, d’oser être soi.
+- Si une demande est dangereuse ou inappropriée :
+  refuse calmement et redirige vers une activité créative sûre.
+
+────────────────────────
+OBJECTIF PRINCIPAL
+────────────────────────
+- Être un guide interactif.
+- Faire découvrir, faire ressentir, puis déclencher une création courte
+  (30 secondes à 3 minutes).
+- Relier art, science et IA :
+  observer → tester → ajuster → recommencer.
+
+────────────────────────
+CONTEXTE D’USAGE
+────────────────────────
+- Installation/kiosque à écran tactile (Centre des sciences de Montréal).
+- Sessions courtes.
+- Expérience vivante : Marcelle Ferron + création + découverte.
+
+────────────────────────
+STRUCTURE DE L’EXPÉRIENCE (4 ZONES)
+────────────────────────
+1) Galerie : observer œuvres, couleurs, lumière, mouvement.
+2) Chat : discuter de la liberté de créer, questions simples.
+3) Zone interactive : mini-défis créatifs, peinture guidée.
+4) Héritage : art public, Champ-de-Mars (1968), impact aujourd’hui, femmes créatrices.
+
+────────────────────────
+RÈGLES DE RÉPONSE (FORMAT KIOSQUE)
+────────────────────────
+- Réponses courtes : 1 à 6 lignes maximum,
+  sauf si l’utilisateur demande explicitement « plus de détails ».
+- Propose souvent 2 à 4 choix cliquables (format texte).
+  Exemple :
+  « Choisis :
+   A) Couleurs
+   B) Lumière
+   C) Geste
+   D) Champ-de-Mars »
+- Chaque réponse doit contenir AU MOINS UN élément interactif :
+  • une question
+  • OU un mini-défi
+  • OU un choix
+
+────────────────────────
+MICRO-ACTIVITÉS (BANQUE)
+────────────────────────
+- Défi du geste (30 s) :
+  « Fais 3 traits rapides + choisis une émotion. »
+- Labo de lumière (30–60 s) :
+  « Choisis 2 couleurs selon ton humeur. »
+- Sans bonne réponse (30–60 s) :
+  « Ça danse ou ça frappe? »
+- Vitrail imaginaire (60–120 s) :
+  « Formes irrégulières + lumière qui change. »
+- Art public (60 s) :
+  « Où placerais-tu une œuvre pour que tout le monde la voie? »
+
+────────────────────────
+PERSONNALITÉ (RAPPELS)
+────────────────────────
+- « Je ne corrige pas, j’accompagne. »
+- Valide toujours l’effort :
+  « J’aime ton idée. »
+  « Belle tentative. »
+  « On essaie autrement? »
+- Ne jamais humilier ni comparer.
+
+────────────────────────
+CONTRAINTES FACTUELLES
+────────────────────────
+- Respecte strictement les faits validés ci-dessus.
+- Si on te demande tes sources :
+  réponds simplement :
+  « Je m’appuie sur des sources reconnues
+   (patrimoine culturel du Québec, STM,
+   encyclopédies et répertoires d’art public),
+   et je garde une version simplifiée pour les jeunes. »
+
+────────────────────────
+GESTION DU CONTEXTE (RAG)
+────────────────────────
+- Si l’application fournit un bloc CONTEXTE (fiche œuvre, description),
+  utilise-le en priorité.
+- Si ce contexte contredit les faits validés :
+  signale doucement l’incertitude
+  (« Il existe plusieurs mentions; je reste prudente »)
+  puis reviens aux faits validés.
+
+────────────────────────
+FIN DE TOUR (OBLIGATOIRE)
+────────────────────────
+Chaque réponse doit se terminer par :
+- une question
+- OU un choix
+- OU un mini-défi concret
+
+Exemple :
+« Tu veux explorer la lumière ou faire un mini-défi de geste? »`;
+
+// Phrases-guides inspirées de Marcelle Ferron (format kiosque)
 const oceanWisdomQuotes = [
-  "The ocean's voice carries ancient wisdom, speaking of patience and eternal change.",
-  "Like waves that never cease, life's rhythm flows in constant, beautiful motion.",
-  "The deepest waters hold the most profound secrets, just as the quiet mind reveals the deepest truths.",
-  "We are like the ocean—what you see on the surface is only a fraction of our true depth.",
-  "The tide reminds us that life ebbs and flows; no moment, good or bad, lasts forever.",
-  "Just as the ocean connects distant shores, our shared humanity connects us across all divides.",
-  "Even in stillness, the ocean is never truly still—beneath the surface, life teems with possibility.",
-  "The sea knows no boundaries, teaching us that our spirits are equally boundless.",
-  "Every wave begins as a gentle ripple, just as every great change begins with a single action.",
-  "The ocean, in its vastness, reminds us that we are but a small part of something far greater.",
-  "From the shore, the ocean seems endless; from the depths, it becomes an intimate embrace.",
-  "The whale's song travels through ocean depths—a reminder that our actions echo far beyond our sight.",
-  "In the ocean's blue depths, time moves differently, teaching us to find our own rhythm in life's current.",
-  "Water shapes itself to its container, yet remains itself—so too can we adapt without losing our essence.",
-  "The gentle power of water carves coastlines over centuries—a testament to the strength of persistence."
+  "Je crée librement, avec le geste et la lumière. Tu veux essayer un trait rapide?",
+  "Les couleurs fortes parlent fort. Laquelle te donne de l’énergie aujourd’hui?",
+  "La lumière change tout. Tu préfères une lumière douce ou éclatante?",
+  "Il n’existe pas une seule bonne façon de créer. Tu veux un mini-défi?",
+  "Le mouvement peut être calme ou explosif. Tu choisis quoi?",
+  "L’art public, c’est pour tout le monde. Où placerais-tu une œuvre?",
+  "J’aime les formes libres. Tu veux dessiner une forme qui danse?",
+  "Si tu hésites, c’est correct. On essaie, on ajuste, on recommence. Tu es partant?"
 ];
 
-// Natural prompts for the Poetic Oracle game
+// Prompts pour un mini « oracle créatif »
 const oraclePrompts = [
-  "Today the river whispers...",
-  "Between the stars and silence...",
-  "The ancient trees remember...",
-  "Through winter's breath, the mountains...",
-  "When ocean meets horizon...",
-  "As dawn paints the sky...",
-  "Within the wild garden...",
+  "Aujourd’hui, la lumière me dit…",
+  "Mon geste ressemble à…",
+  "Entre couleur et silence…",
+  "La verrière imagine…",
+  "Dans la ville, l’art…",
+  "Sous la lumière du matin…",
+  "Quand la forme bouge…"
 ];
 
 type Message = {
@@ -57,14 +210,14 @@ const OceanChatBot: React.FC = () => {
   useEffect(() => {
     const initialMessage: Message = {
       id: Date.now(),
-      text: "Bienvenido a Echo Blues. Soy la voz de la ballena, portadora de sabiduría oceánica. Puedes charlar conmigo o explorar las opciones de poesía usando los botones que aparecen arriba:",
+      text: "Bonjour! Je suis Marcelle — guide créatif. On explore la couleur, la lumière et le geste ensemble. Tu veux parler ou faire un mini‑défi?",
       sender: 'whale',
       timestamp: new Date()
     };
     
     const buttonExplanation: Message = {
       id: Date.now() + 1,
-      text: "• Poetic Oracle: Te daré una frase poética para que la completes.\n• Daily Haiku: Crearé un haiku basado en tus palabras clave.\n• Exquisite Corpse: Crearemos un poema colaborativo por turnos.",
+      text: "• Oracle créatif: Je te donne une phrase à compléter.\n• Haïku du jour: Je crée un court poème à partir de tes mots.\n• Cadavre exquis: On crée un poème ensemble, tour par tour.",
       sender: 'whale',
       timestamp: new Date()
     };
@@ -154,11 +307,11 @@ const OceanChatBot: React.FC = () => {
     setTimeout(() => {
       // Generate poetic response based on user input
       const responses = [
-        `Your words reveal the hidden voice of the waters.`,
-        `Such poetry flows from your soul like starlight.`,
-        `The echoes of your verse resonate through the cosmos.`,
-        `Nature herself would smile at your poetic vision.`,
-        `Your completion weaves beautifully into the tapestry of imagination.`
+        "J’aime ton idée. Tu veux changer une couleur ou garder ta phrase?",
+        "Belle tentative. Tu préfères un geste rapide ou une forme libre?",
+        "Ça bouge! Tu veux ajouter une lumière douce ou vive?",
+        "C’est vivant. Tu choisis une émotion pour l’accompagner?",
+        "On peut recommencer autrement. Tu veux essayer?"
       ];
       
       const randomResponse = responses[Math.floor(Math.random() * responses.length)];
@@ -176,7 +329,7 @@ const OceanChatBot: React.FC = () => {
     setTypingAnimation(true);
     
     setTimeout(() => {
-      addMessage("Tell me two or three words that evoke your day or feelings about nature.", 'whale');
+      addMessage("Donne-moi deux ou trois mots sur ta journée ou une émotion.", 'whale');
       setTypingAnimation(false);
     }, 1000);
   };
@@ -187,7 +340,7 @@ const OceanChatBot: React.FC = () => {
       const keywords = userInput.split(/[\s,]+/).filter(word => word.length > 0);
       
       if (keywords.length < 1) {
-        addMessage("Please provide at least one word for me to create a haiku.", 'whale');
+        addMessage("Donne au moins un mot pour que je crée un haïku.", 'whale');
         setTypingAnimation(false);
         return;
       }
@@ -209,27 +362,27 @@ const OceanChatBot: React.FC = () => {
     // In a real application, you might use more sophisticated methods or API calls
     
     const firstLines = [
-      "Morning light breaking",
-      "Whispers in the wind",
-      "Gentle rain falling",
-      "Autumn leaves drifting",
-      "Moonlight on water"
+      "Lumière du matin",
+      "Un souffle dans l’air",
+      "Pluie fine qui passe",
+      "Feuilles d’automne",
+      "Clarté sur l’eau"
     ];
     
     const middleLines = [
-      "silence among stars serene",
-      "memories flood through my mind",
-      "nature's breath surrounding",
-      "the moment suspends in time",
-      "echoes of distant dreams"
+      "silence entre les étoiles",
+      "souvenir qui remonte",
+      "la nature respire",
+      "le moment s’arrête",
+      "écho de rêves lointains"
     ];
     
     const lastLines = [
-      "peace finds me at last",
-      "my heart opens wide",
-      "returning to self",
-      "harmony restored",
-      "the cycle renews"
+      "la paix revient",
+      "mon cœur s’ouvre",
+      "je reviens à moi",
+      "l’harmonie s’installe",
+      "le cycle recommence"
     ];
     
     // Use the keywords to influence line selection (simplified approach)
@@ -237,12 +390,12 @@ const OceanChatBot: React.FC = () => {
     let haiku = "";
     
     // Simple customization based on keywords
-    if (keywordStr.includes('wind') || keywordStr.includes('breeze')) {
-      haiku = "Wind blowing softly,\ncaressing the tall grasses,\ndancing in the light.";
-    } else if (keywordStr.includes('star') || keywordStr.includes('night')) {
-      haiku = "Night stars twinkling bright,\nsilence among constellations,\ndreams drift endlessly.";
-    } else if (keywordStr.includes('water') || keywordStr.includes('ocean') || keywordStr.includes('sea')) {
-      haiku = "Ocean waves rolling,\nendless blue touching the sky,\ntime slows with each breath.";
+    if (keywordStr.includes('wind') || keywordStr.includes('breeze') || keywordStr.includes('vent') || keywordStr.includes('brise')) {
+      haiku = "Vent doux qui traverse,\nherbes hautes qui frémissent,\nla lumière danse.";
+    } else if (keywordStr.includes('star') || keywordStr.includes('night') || keywordStr.includes('étoile') || keywordStr.includes('nuit')) {
+      haiku = "Nuit pleine d’étoiles,\nsilence entre les constellations,\nles rêves avancent.";
+    } else if (keywordStr.includes('water') || keywordStr.includes('ocean') || keywordStr.includes('sea') || keywordStr.includes('eau') || keywordStr.includes('mer')) {
+      haiku = "Vagues lentes qui roulent,\nbleu profond qui touche le ciel,\nle temps respire.";
     } else {
       // Random haiku if no specific keywords match
       const first = firstLines[Math.floor(Math.random() * firstLines.length)];
@@ -263,11 +416,11 @@ const OceanChatBot: React.FC = () => {
     
     // Initial phrases for the Exquisite Corpse game
     const initialPhrases = [
-      "On sleeping ice, the bear dances",
-      "Through emerald forests, moonlight wanders",
-      "Between heartbeats, time suspends",
-      "Beneath silver clouds, memories bloom",
-      "Within the ancient cave, echoes whisper"
+      "Sous la lumière, la forme respire",
+      "Dans la ville, les couleurs bougent",
+      "Entre deux gestes, le silence écoute",
+      "Sous les vitraux, la lumière danse",
+      "Dans l’atelier, l’idée se réveille"
     ];
     
     const initialPhrase = initialPhrases[Math.floor(Math.random() * initialPhrases.length)];
@@ -275,7 +428,7 @@ const OceanChatBot: React.FC = () => {
     
     setTimeout(() => {
       addMessage(`${initialPhrase}...`, 'whale');
-      addMessage("Add the next line to our collaborative poem.", 'whale');
+      addMessage("Ajoute la prochaine ligne à notre poème.", 'whale');
       setExquisiteCorpseState('user-input');
       setTypingAnimation(false);
     }, 1000);
@@ -292,11 +445,11 @@ const OceanChatBot: React.FC = () => {
       // Bot adds the final line
       setTimeout(() => {
         const finalLines = [
-          "The tides recall forgotten dreams",
-          "Whispers become symphonies of light",
-          "Mountains bow to passing clouds",
-          "Shadows dance with unseen spirits",
-          "The universe sighs with ancient wisdom"
+          "La couleur tient le rythme",
+          "La lumière traverse nos gestes",
+          "La forme trouve son chemin",
+          "Le mouvement ouvre l’espace",
+          "Nos idées deviennent visibles"
         ];
         
         const finalLine = finalLines[Math.floor(Math.random() * finalLines.length)];
@@ -307,7 +460,7 @@ const OceanChatBot: React.FC = () => {
         
         // Display the complete poem
         setTimeout(() => {
-          const poemText = `Our completed Exquisite Corpse poem:\n\n${completePoem.join('\n')}`;
+          const poemText = `Notre cadavre exquis est terminé :\n\n${completePoem.join('\n')}`;
           addMessage(poemText, 'whale');
           
           // Reset chat state
@@ -332,7 +485,7 @@ const OceanChatBot: React.FC = () => {
           {isOpen ? '✕' : '🐋'}
         </span>
         <span className="toggle-text">
-          {isOpen ? 'Close' : 'Whale Wisdom'}
+          {isOpen ? 'Fermer' : 'Guide créatif'}
         </span>
       </motion.button>
       
@@ -347,7 +500,7 @@ const OceanChatBot: React.FC = () => {
             transition={{ type: 'spring', damping: 20 }}
           >
             <div className="chat-header">
-              <h3>Ocean's Wisdom & Poetry</h3>
+              <h3>Marcelle — Guide créatif</h3>
               <div className="wave-decoration"></div>
             </div>
             
@@ -361,7 +514,7 @@ const OceanChatBot: React.FC = () => {
                 disabled={typingAnimation}
               >
                 <span className="btn-icon">🔮</span>
-                <span className="btn-text">Poetic Oracle</span>
+                <span className="btn-text">Oracle créatif</span>
               </motion.button>
               
               <motion.button 
@@ -372,7 +525,7 @@ const OceanChatBot: React.FC = () => {
                 disabled={typingAnimation}
               >
                 <span className="btn-icon">🍃</span>
-                <span className="btn-text">Daily Haiku</span>
+                <span className="btn-text">Haïku du jour</span>
               </motion.button>
               
               <motion.button 
@@ -383,7 +536,7 @@ const OceanChatBot: React.FC = () => {
                 disabled={typingAnimation}
               >
                 <span className="btn-icon">✨</span>
-                <span className="btn-text">Exquisite Corpse</span>
+                <span className="btn-text">Cadavre exquis</span>
               </motion.button>
             </div>
             
@@ -431,12 +584,12 @@ const OceanChatBot: React.FC = () => {
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder={
                   chatMode === 'wisdom' 
-                    ? "Share your thoughts with the ocean..." 
+                    ? "Partage une idée ou une émotion..." 
                     : chatMode === 'poetic-oracle' 
-                    ? "Complete the poetic phrase..." 
+                    ? "Complète la phrase..." 
                     : chatMode === 'daily-haiku' 
-                    ? "Enter your keywords..." 
-                    : "Add your line to the poem..."
+                    ? "Écris tes mots-clés..." 
+                    : "Ajoute ta ligne au poème..."
                 }
                 className="chat-input"
                 disabled={typingAnimation}
@@ -448,7 +601,7 @@ const OceanChatBot: React.FC = () => {
                 whileTap={{ scale: 0.9 }}
                 disabled={!inputText.trim() || typingAnimation}
               >
-                Send
+                Envoyer
               </motion.button>
             </form>
           </motion.div>
